@@ -310,6 +310,31 @@ too long.
 
 ---
 
+### `flowkeyStyle`
+**type:** object
+
+**description:** Settings for flowkey's Swift style. The layout settings are all `false` by default, so a configuration without them formats as upstream does. The flowkey lint rules (`DocumentationCommentProse`, `LimitChainedTransforms`, `MaximumFileLength`, `NoAbbreviatedNames`, `NoDefaultArgumentValues`, `NoKeyPathLiterals`, `NoLabelledTrailingClosures`, `NoLineBreakAfterDeclarationEquals`, `PositiveGuardConditions`, `UseUSSpelling`) are opt-in and read the remaining settings.
+
+- `blankLineAfterMultilineStatements` _(boolean)_: A statement, declaration or member that spans several lines is followed by a blank line, unless a closing brace follows it.
+- `blankLineBeforeDocumentationComments` _(boolean)_: A `///` comment has a blank line before it, unless it opens its block (after `{`, `#if`, `#elseif` or `#else`).
+- `switchCaseBlankLines` _(boolean)_: A switch case that spans several lines has a blank line before and after it, one-line cases run together, and there is no blank line before the switch's closing brace.
+- `conditionKeywordOnOwnLine` _(boolean)_: An `if`, `guard` or `while` condition list that doesn't fit on one line, or was written over several lines, puts the keyword alone on its line, each clause on its own indented line, and `{` (or `else {`) on its own line under the keyword.
+- `noLineBreakAfterDeclarationEquals` _(boolean)_: A variable's value starts on the line of its `=` and wraps inside itself. A string built with `+` keeps the upstream layout.
+- `noLineBreakAfterTypeAnnotationColon` _(boolean)_: A variable's type starts on the line of its `:`.
+- `functionTypeParametersOnePerLine` _(boolean)_: A function type's parameters that don't fit on one line go one per line.
+- `maximumFileLines` _(integer, 200)_ and `fileLengthPaths` _(paths)_: for `MaximumFileLength`.
+- `defaultArgumentPaths` _(paths)_ and `defaultArgumentAllowListFile` _(path relative to the current directory, lines of `path declaration`)_: for `NoDefaultArgumentValues`.
+- `embeddedPaths` _(paths)_: the files `NoKeyPathLiterals` checks; empty means none.
+- `maximumChainedTransforms` _(integer, 2)_ and `transformNames` _(strings)_: for `LimitChainedTransforms`.
+- `britishSpellings` _(object of British to US spellings)_: for `UseUSSpelling`.
+- `abbreviations` _(object of abbreviations to full words)_ and `allowedNames` _(strings)_: for `NoAbbreviatedNames`.
+
+A path is a directory or file relative to a repository root, such as `Sources/Core`; it matches any file whose path contains it as whole components. An empty list of paths matches every file, except for `embeddedPaths`.
+
+**default:** every layout setting `false`; see `FlowkeyStyleConfiguration` for the default lists.
+
+---
+
 > TODO: Add support for enabling/disabling specific syntax transformations in
 > the pipeline.
 
