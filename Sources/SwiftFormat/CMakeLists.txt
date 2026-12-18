@@ -14,6 +14,7 @@ add_library(SwiftFormat
   API/DebugOptions.swift
   API/Finding.swift
   API/FindingCategorizing.swift
+  API/FlowkeyStyleConfiguration.swift
   API/Indent.swift
   API/Selection.swift
   API/SwiftFormatError.swift
@@ -24,6 +25,7 @@ add_library(SwiftFormat
   Core/DocumentationCommentText.swift
   Core/Finding+Convenience.swift
   Core/FindingEmitter.swift
+  Core/FlowkeyStyleSupport.swift
   Core/FormatPipeline.swift
   Core/FunctionDeclSyntax+Convenience.swift
   Core/ImportsAnyTestingLibrary.swift
@@ -48,6 +50,7 @@ add_library(SwiftFormat
   Core/WithSemicolonSyntax.swift
   PrettyPrint/Comment.swift
   PrettyPrint/Indent+Length.swift
+  PrettyPrint/ParagraphSpacing.swift
   PrettyPrint/PrettyPrint.swift
   PrettyPrint/PrettyPrintBuffer.swift
   PrettyPrint/PrettyPrintFindingCategory.swift
@@ -62,23 +65,31 @@ add_library(SwiftFormat
   Rules/AmbiguousTrailingClosureOverload.swift
   Rules/AvoidRetroactiveConformances.swift
   Rules/BeginDocumentationCommentWithOneLineSummary.swift
+  Rules/DocumentationCommentProse.swift
   Rules/DoNotUseSemicolons.swift
   Rules/DontRepeatTypeInStaticProperties.swift
   Rules/FileScopedDeclarationPrivacy.swift
   Rules/FullyIndirectEnum.swift
   Rules/GroupNumericLiterals.swift
   Rules/IdentifiersMustBeASCII.swift
+  Rules/LimitChainedTransforms.swift
+  Rules/MaximumFileLength.swift
   Rules/NeverForceUnwrap.swift
   Rules/NeverUseForceTry.swift
   Rules/NeverUseImplicitlyUnwrappedOptionals.swift
+  Rules/NoAbbreviatedNames.swift
   Rules/NoAccessLevelOnExtensionDeclaration.swift
   Rules/NoAssignmentInExpressions.swift
   Rules/NoBlockComments.swift
   Rules/NoCasesWithOnlyFallthrough.swift
+  Rules/NoDefaultArgumentValues.swift
   Rules/NoEmptyLineOpeningClosingBraces.swift
   Rules/NoEmptyTrailingClosureParentheses.swift
+  Rules/NoKeyPathLiterals.swift
+  Rules/NoLabelledTrailingClosures.swift
   Rules/NoLabelsInCasePatterns.swift
   Rules/NoLeadingUnderscores.swift
+  Rules/NoLineBreakAfterDeclarationEquals.swift
   Rules/NoParensAroundConditions.swift
   Rules/NoPlaygroundLiterals.swift
   Rules/NoVoidReturnOnFunctionSignature.swift
@@ -87,6 +98,7 @@ add_library(SwiftFormat
   Rules/OneVariableDeclarationPerLine.swift
   Rules/OnlyOneTrailingClosureArgument.swift
   Rules/OrderedImports.swift
+  Rules/PositiveGuardConditions.swift
   Rules/ReplaceForEachWithForLoop.swift
   Rules/ReturnVoidInsteadOfEmptyTuple.swift
   Rules/TypeNamesShouldBeCapitalized.swift
@@ -97,6 +109,7 @@ add_library(SwiftFormat
   Rules/UseSingleLinePropertyGetter.swift
   Rules/UseSynthesizedInitializer.swift
   Rules/UseTripleSlashForDocumentationComments.swift
+  Rules/UseUSSpelling.swift
   Rules/UseWhereClausesInForLoops.swift
   Rules/ValidateDocumentationComments.swift
   Utilities/FileIterator.swift

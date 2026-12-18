@@ -249,13 +249,17 @@ class LintPipeline: SyntaxVisitor {
   }
 
   override func visit(_ node: FunctionCallExprSyntax) -> SyntaxVisitorContinueKind {
+    visitIfEnabled(LimitChainedTransforms.visit, for: node)
     visitIfEnabled(NoEmptyTrailingClosureParentheses.visit, for: node)
+    visitIfEnabled(NoLabelledTrailingClosures.visit, for: node)
     visitIfEnabled(OnlyOneTrailingClosureArgument.visit, for: node)
     visitIfEnabled(ReplaceForEachWithForLoop.visit, for: node)
     return .visitChildren
   }
   override func visitPost(_ node: FunctionCallExprSyntax) {
+    onVisitPost(rule: LimitChainedTransforms.self, for: node)
     onVisitPost(rule: NoEmptyTrailingClosureParentheses.self, for: node)
+    onVisitPost(rule: NoLabelledTrailingClosures.self, for: node)
     onVisitPost(rule: OnlyOneTrailingClosureArgument.self, for: node)
     onVisitPost(rule: ReplaceForEachWithForLoop.self, for: node)
   }
@@ -326,10 +330,12 @@ class LintPipeline: SyntaxVisitor {
 
   override func visit(_ node: GuardStmtSyntax) -> SyntaxVisitorContinueKind {
     visitIfEnabled(NoParensAroundConditions.visit, for: node)
+    visitIfEnabled(PositiveGuardConditions.visit, for: node)
     return .visitChildren
   }
   override func visitPost(_ node: GuardStmtSyntax) {
     onVisitPost(rule: NoParensAroundConditions.self, for: node)
+    onVisitPost(rule: PositiveGuardConditions.self, for: node)
   }
 
   override func visit(_ node: IdentifierPatternSyntax) -> SyntaxVisitorContinueKind {
@@ -390,11 +396,21 @@ class LintPipeline: SyntaxVisitor {
     onVisitPost(rule: GroupNumericLiterals.self, for: node)
   }
 
+  override func visit(_ node: KeyPathExprSyntax) -> SyntaxVisitorContinueKind {
+    visitIfEnabled(NoKeyPathLiterals.visit, for: node)
+    return .visitChildren
+  }
+  override func visitPost(_ node: KeyPathExprSyntax) {
+    onVisitPost(rule: NoKeyPathLiterals.self, for: node)
+  }
+
   override func visit(_ node: MacroExpansionExprSyntax) -> SyntaxVisitorContinueKind {
+    visitIfEnabled(NoLabelledTrailingClosures.visit, for: node)
     visitIfEnabled(NoPlaygroundLiterals.visit, for: node)
     return .visitChildren
   }
   override func visitPost(_ node: MacroExpansionExprSyntax) {
+    onVisitPost(rule: NoLabelledTrailingClosures.self, for: node)
     onVisitPost(rule: NoPlaygroundLiterals.self, for: node)
   }
 
@@ -434,12 +450,14 @@ class LintPipeline: SyntaxVisitor {
 
   override func visit(_ node: PatternBindingSyntax) -> SyntaxVisitorContinueKind {
     visitIfEnabled(AlwaysUseLiteralForEmptyCollectionInit.visit, for: node)
+    visitIfEnabled(NoLineBreakAfterDeclarationEquals.visit, for: node)
     visitIfEnabled(OmitExplicitReturns.visit, for: node)
     visitIfEnabled(UseSingleLinePropertyGetter.visit, for: node)
     return .visitChildren
   }
   override func visitPost(_ node: PatternBindingSyntax) {
     onVisitPost(rule: AlwaysUseLiteralForEmptyCollectionInit.self, for: node)
+    onVisitPost(rule: NoLineBreakAfterDeclarationEquals.self, for: node)
     onVisitPost(rule: OmitExplicitReturns.self, for: node)
     onVisitPost(rule: UseSingleLinePropertyGetter.self, for: node)
   }
@@ -482,9 +500,12 @@ class LintPipeline: SyntaxVisitor {
     visitIfEnabled(AlwaysUseLowerCamelCase.visit, for: node)
     visitIfEnabled(AmbiguousTrailingClosureOverload.visit, for: node)
     visitIfEnabled(FileScopedDeclarationPrivacy.visit, for: node)
+    visitIfEnabled(MaximumFileLength.visit, for: node)
     visitIfEnabled(NeverForceUnwrap.visit, for: node)
     visitIfEnabled(NeverUseForceTry.visit, for: node)
     visitIfEnabled(NeverUseImplicitlyUnwrappedOptionals.visit, for: node)
+    visitIfEnabled(NoDefaultArgumentValues.visit, for: node)
+    visitIfEnabled(NoKeyPathLiterals.visit, for: node)
     visitIfEnabled(OrderedImports.visit, for: node)
     return .visitChildren
   }
@@ -492,9 +513,12 @@ class LintPipeline: SyntaxVisitor {
     onVisitPost(rule: AlwaysUseLowerCamelCase.self, for: node)
     onVisitPost(rule: AmbiguousTrailingClosureOverload.self, for: node)
     onVisitPost(rule: FileScopedDeclarationPrivacy.self, for: node)
+    onVisitPost(rule: MaximumFileLength.self, for: node)
     onVisitPost(rule: NeverForceUnwrap.self, for: node)
     onVisitPost(rule: NeverUseForceTry.self, for: node)
     onVisitPost(rule: NeverUseImplicitlyUnwrappedOptionals.self, for: node)
+    onVisitPost(rule: NoDefaultArgumentValues.self, for: node)
+    onVisitPost(rule: NoKeyPathLiterals.self, for: node)
     onVisitPost(rule: OrderedImports.self, for: node)
   }
 
@@ -569,11 +593,17 @@ class LintPipeline: SyntaxVisitor {
   }
 
   override func visit(_ node: TokenSyntax) -> SyntaxVisitorContinueKind {
+    visitIfEnabled(DocumentationCommentProse.visit, for: node)
+    visitIfEnabled(NoAbbreviatedNames.visit, for: node)
     visitIfEnabled(NoBlockComments.visit, for: node)
+    visitIfEnabled(UseUSSpelling.visit, for: node)
     return .visitChildren
   }
   override func visitPost(_ node: TokenSyntax) {
+    onVisitPost(rule: DocumentationCommentProse.self, for: node)
+    onVisitPost(rule: NoAbbreviatedNames.self, for: node)
     onVisitPost(rule: NoBlockComments.self, for: node)
+    onVisitPost(rule: UseUSSpelling.self, for: node)
   }
 
   override func visit(_ node: TryExprSyntax) -> SyntaxVisitorContinueKind {

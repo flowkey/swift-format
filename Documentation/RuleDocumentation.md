@@ -17,22 +17,30 @@ Here's the list of available rules:
 - [AvoidRetroactiveConformances](#AvoidRetroactiveConformances)
 - [BeginDocumentationCommentWithOneLineSummary](#BeginDocumentationCommentWithOneLineSummary)
 - [DoNotUseSemicolons](#DoNotUseSemicolons)
+- [DocumentationCommentProse](#DocumentationCommentProse)
 - [DontRepeatTypeInStaticProperties](#DontRepeatTypeInStaticProperties)
 - [FileScopedDeclarationPrivacy](#FileScopedDeclarationPrivacy)
 - [FullyIndirectEnum](#FullyIndirectEnum)
 - [GroupNumericLiterals](#GroupNumericLiterals)
 - [IdentifiersMustBeASCII](#IdentifiersMustBeASCII)
+- [LimitChainedTransforms](#LimitChainedTransforms)
+- [MaximumFileLength](#MaximumFileLength)
 - [NeverForceUnwrap](#NeverForceUnwrap)
 - [NeverUseForceTry](#NeverUseForceTry)
 - [NeverUseImplicitlyUnwrappedOptionals](#NeverUseImplicitlyUnwrappedOptionals)
+- [NoAbbreviatedNames](#NoAbbreviatedNames)
 - [NoAccessLevelOnExtensionDeclaration](#NoAccessLevelOnExtensionDeclaration)
 - [NoAssignmentInExpressions](#NoAssignmentInExpressions)
 - [NoBlockComments](#NoBlockComments)
 - [NoCasesWithOnlyFallthrough](#NoCasesWithOnlyFallthrough)
+- [NoDefaultArgumentValues](#NoDefaultArgumentValues)
 - [NoEmptyLinesOpeningClosingBraces](#NoEmptyLinesOpeningClosingBraces)
 - [NoEmptyTrailingClosureParentheses](#NoEmptyTrailingClosureParentheses)
+- [NoKeyPathLiterals](#NoKeyPathLiterals)
+- [NoLabelledTrailingClosures](#NoLabelledTrailingClosures)
 - [NoLabelsInCasePatterns](#NoLabelsInCasePatterns)
 - [NoLeadingUnderscores](#NoLeadingUnderscores)
+- [NoLineBreakAfterDeclarationEquals](#NoLineBreakAfterDeclarationEquals)
 - [NoParensAroundConditions](#NoParensAroundConditions)
 - [NoPlaygroundLiterals](#NoPlaygroundLiterals)
 - [NoVoidReturnOnFunctionSignature](#NoVoidReturnOnFunctionSignature)
@@ -41,6 +49,7 @@ Here's the list of available rules:
 - [OneVariableDeclarationPerLine](#OneVariableDeclarationPerLine)
 - [OnlyOneTrailingClosureArgument](#OnlyOneTrailingClosureArgument)
 - [OrderedImports](#OrderedImports)
+- [PositiveGuardConditions](#PositiveGuardConditions)
 - [ReplaceForEachWithForLoop](#ReplaceForEachWithForLoop)
 - [ReturnVoidInsteadOfEmptyTuple](#ReturnVoidInsteadOfEmptyTuple)
 - [TypeNamesShouldBeCapitalized](#TypeNamesShouldBeCapitalized)
@@ -51,6 +60,7 @@ Here's the list of available rules:
 - [UseSingleLinePropertyGetter](#UseSingleLinePropertyGetter)
 - [UseSynthesizedInitializer](#UseSynthesizedInitializer)
 - [UseTripleSlashForDocumentationComments](#UseTripleSlashForDocumentationComments)
+- [UseUSSpelling](#UseUSSpelling)
 - [UseWhereClausesInForLoops](#UseWhereClausesInForLoops)
 - [ValidateDocumentationComments](#ValidateDocumentationComments)
 
@@ -122,6 +132,20 @@ Format: All semicolons will be replaced with line breaks.
 
 `DoNotUseSemicolons` rule can format your code automatically.
 
+### DocumentationCommentProse
+
+Documentation comments are written in plain sentences: no label-colon clauses joined by
+semicolons (`/// The pick as its view: a song group as …; a course …`) and no chains of
+semicolons.
+
+A sentence with two or more semicolons, or with a colon followed by a semicolon, is reported.
+List items (`- …`), code in backticks and code blocks are not inspected. Several parallel items
+belong in a list.
+
+Lint: A `///` sentence in either form yields a lint error.
+
+`DocumentationCommentProse` is a linter-only rule.
+
 ### DontRepeatTypeInStaticProperties
 
 Static properties of a type that return that type should not include a reference to their type.
@@ -184,6 +208,30 @@ Lint: If an identifier contains non-ASCII characters, a lint error is raised.
 
 `IdentifiersMustBeASCII` is a linter-only rule.
 
+### LimitChainedTransforms
+
+An expression chains at most a configured number of sequence transforms (`map`, `filter`,
+`flatMap`, …), and no transform's closure holds another transform.
+
+Longer chains become named values, one step per line, or a small helper whose name says what it
+returns. The limit and the method names that count as transforms are set in `flowkeyStyle`.
+
+Lint: A chain with too many transforms, or a transform inside another transform's closure,
+yields a lint error.
+
+`LimitChainedTransforms` is a linter-only rule.
+
+### MaximumFileLength
+
+A file holds at most `flowkeyStyle.maximumFileLines` lines (200 by default).
+
+A file that grows past the limit is split by topic into `Type+Topic.swift` files. Only files
+under `flowkeyStyle.fileLengthPaths` are checked.
+
+Lint: A file over the limit yields a lint error.
+
+`MaximumFileLength` is a linter-only rule.
+
 ### NeverForceUnwrap
 
 Force-unwraps are strongly discouraged and must be documented.
@@ -225,6 +273,20 @@ TODO: Create exceptions for other UI elements (ex: viewDidLoad)
 Lint: Declaring a property with an implicitly unwrapped type yields a lint error.
 
 `NeverUseImplicitlyUnwrappedOptionals` is a linter-only rule.
+
+### NoAbbreviatedNames
+
+Names say what the value is in full words: `buffer`, `index`, `context`, never `buf`, `idx`,
+`ctx`.
+
+A declared name is split into words at changes of case and underscores, and each word is looked
+up in `flowkeyStyle.abbreviations`. Names in `flowkeyStyle.allowedNames` are accepted, as is the
+single loop index `i` and domain letters such as `x`, `y` and `t`, which the default list leaves
+out.
+
+Lint: A declared name holding an abbreviation yields a lint error.
+
+`NoAbbreviatedNames` is a linter-only rule.
 
 ### NoAccessLevelOnExtensionDeclaration
 
@@ -272,6 +334,21 @@ Format: The fallthrough `case` is added as a prefix to the next case unless the 
 
 `NoCasesWithOnlyFallthrough` rule can format your code automatically.
 
+### NoDefaultArgumentValues
+
+Parameters have no default values; every call passes each argument.
+
+A declaration whose defaults are essential to its API's clarity is listed in the file named by
+`flowkeyStyle.defaultArgumentAllowListFile`, one per line as `path declaration`, the declaration
+being `init`, `subscript` or `func name` (the format of apollo-swift's
+`scripts/default-arguments.txt`). An entry whose declaration no longer has defaults is reported,
+so the list only shrinks. Only files under `flowkeyStyle.defaultArgumentPaths` are checked.
+
+Lint: A declaration with a default argument value that the allow-list doesn't name, or an
+allow-list entry without defaults, yields a lint error.
+
+`NoDefaultArgumentValues` is a linter-only rule.
+
 ### NoEmptyLinesOpeningClosingBraces
 
 Empty lines are forbidden after opening braces and before closing braces.
@@ -292,6 +369,28 @@ Lint: If a function call with a trailing closure has an empty argument list with
 Format: Empty parentheses in function calls with trailing closures will be removed.
 
 `NoEmptyTrailingClosureParentheses` rule can format your code automatically.
+
+### NoKeyPathLiterals
+
+Code that builds for Embedded Swift has no key path literals, which Embedded Swift cannot
+compile; `{ $0.member }` replaces `\.member`.
+
+Only files under `flowkeyStyle.embeddedPaths` are checked; with no paths, no file is.
+
+Lint: A key path literal in an Embedded file yields a lint error.
+
+`NoKeyPathLiterals` is a linter-only rule.
+
+### NoLabelledTrailingClosures
+
+Labelled closures are written as arguments with their label, never as trailing closures; only
+an unlabelled final closure may trail.
+
+Lint: A call with labelled trailing closures (`f { } completion: { }`) yields a lint error. The
+first trailing closure's label is not in the source, so the call cannot be rewritten without
+the callee's declaration.
+
+`NoLabelledTrailingClosures` is a linter-only rule.
 
 ### NoLabelsInCasePatterns
 
@@ -320,6 +419,19 @@ sites.
 Lint: Declaring an identifier with a leading underscore yields a lint error.
 
 `NoLeadingUnderscores` is a linter-only rule.
+
+### NoLineBreakAfterDeclarationEquals
+
+A declaration doesn't wrap after its `=`; a value whose expression doesn't fit on one line is
+split into named steps, each on one line.
+
+A string built with `+` across lines counts as a string literal and may wrap. With
+`flowkeyStyle.noLineBreakAfterDeclarationEquals`, the pretty printer moves the value up to the
+`=`; this rule reports the declarations in the source that wrap there.
+
+Lint: A declaration whose value starts on the line after its `=` yields a lint error.
+
+`NoLineBreakAfterDeclarationEquals` is a linter-only rule.
 
 ### NoParensAroundConditions
 
@@ -424,6 +536,18 @@ Lint: If an import appears anywhere other than the beginning of the file it resi
 Format: Imports will be reordered and (optionally) grouped at the top of the file.
 
 `OrderedImports` rule can format your code automatically.
+
+### PositiveGuardConditions
+
+A `guard` condition is positive: `guard` already means "if not".
+
+A clause that negates (`!=`, a leading `!`, or `== false`) reads as a double negative; the
+check is written as an `if` instead. `guard let` and `guard case` clauses are exempt. Closures
+inside a clause are not inspected.
+
+Lint: A `guard` with a negated condition clause yields a lint error.
+
+`PositiveGuardConditions` is a linter-only rule.
 
 ### ReplaceForEachWithForLoop
 
@@ -567,6 +691,18 @@ Format: If a doc block comment appears on its own on a line, or if a doc block c
         multiple doc line comments.
 
 `UseTripleSlashForDocumentationComments` rule can format your code automatically.
+
+### UseUSSpelling
+
+Names and comments use US spelling: `color`, `behavior`, `center`, never `colour`, `behaviour`,
+`centre`.
+
+The names checked are the ones a declaration introduces, so a call into an API spelled otherwise
+is not reported. The British spellings and their replacements are `flowkeyStyle.britishSpellings`.
+
+Lint: A declared name or a comment word in British spelling yields a lint error.
+
+`UseUSSpelling` is a linter-only rule.
 
 ### UseWhereClausesInForLoops
 

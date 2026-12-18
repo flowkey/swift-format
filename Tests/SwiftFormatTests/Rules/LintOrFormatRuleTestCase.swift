@@ -30,6 +30,9 @@ class LintOrFormatRuleTestCase: DiagnosingTestCase {
   ///     be emitted.
   ///   - experimentalFeatures: The set of experimental features that should be enabled in the
   ///     parser.
+  ///   - configuration: The configuration to lint with, in which the rule is enabled (or nil to use
+  ///     the testing configuration).
+  ///   - fileURL: The URL the linted source is assumed to have (or nil to use the test's file).
   ///   - file: The file the test resides in (defaults to the current caller's file).
   ///   - line: The line the test resides in (defaults to the current caller's line).
   final func assertLint<LintRule: SyntaxLintRule>(
@@ -37,6 +40,8 @@ class LintOrFormatRuleTestCase: DiagnosingTestCase {
     _ markedSource: String,
     findings: [FindingSpec] = [],
     experimentalFeatures: Parser.ExperimentalFeatures = [],
+    configuration: Configuration? = nil,
+    fileURL: URL? = nil,
     file: StaticString = #file,
     line: UInt = #line
   ) {
@@ -49,7 +54,9 @@ class LintOrFormatRuleTestCase: DiagnosingTestCase {
     var emittedFindings = [Finding]()
 
     // Force the rule to be enabled while we test it.
-    let configuration = Configuration.forTesting(enabledRule: type.ruleName)
+    var configuration = configuration ?? Configuration.forTesting
+    configuration.rules = configuration.rules.mapValues { _ in false }
+    configuration.rules[type.ruleName] = true
     let context = makeContext(
       sourceFileSyntax: sourceFileSyntax,
       configuration: configuration,
@@ -67,7 +74,7 @@ class LintOrFormatRuleTestCase: DiagnosingTestCase {
       syntax: sourceFileSyntax,
       source: unmarkedSource,
       operatorTable: OperatorTable.standardOperators,
-      assumingFileURL: URL(fileURLWithPath: file.description)
+      assumingFileURL: fileURL ?? URL(fileURLWithPath: file.description)
     )
 
     // Check that pipeline produces the expected findings
