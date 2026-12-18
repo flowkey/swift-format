@@ -321,7 +321,7 @@ too long.
 - `conditionKeywordOnOwnLine` _(boolean)_: An `if`, `guard` or `while` condition list that doesn't fit on one line, or was written over several lines, puts the keyword alone on its line, each clause on its own indented line, and `{` (or `else {`) on its own line under the keyword.
 - `noLineBreakAfterDeclarationEquals` _(boolean)_: A variable's value starts on the line of its `=` and wraps inside itself. A string built with `+` keeps the upstream layout.
 - `noLineBreakAfterTypeAnnotationColon` _(boolean)_: A variable's type starts on the line of its `:`.
-- `functionTypeParametersOnePerLine` _(boolean)_: A function type's parameters that don't fit on one line go one per line.
+- `functionTypeParametersOnePerLine` _(boolean)_: A function type that doesn't fit on one line puts one parameter per line, with its effects and return type after the `)`.
 - `maximumFileLines` _(integer, 200)_ and `fileLengthPaths` _(paths)_: for `MaximumFileLength`.
 - `defaultArgumentPaths` _(paths)_ and `defaultArgumentAllowListFile` _(path relative to the current directory, lines of `path declaration`)_: for `NoDefaultArgumentValues`.
 - `embeddedPaths` _(paths)_: the files `NoKeyPathLiterals` checks; empty means none.

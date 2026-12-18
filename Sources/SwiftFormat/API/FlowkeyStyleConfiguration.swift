@@ -45,8 +45,8 @@ public struct FlowkeyStyleConfiguration: Codable, Equatable {
   /// type that doesn't fit wraps inside its parentheses instead.
   public var noLineBreakAfterTypeAnnotationColon = false
 
-  /// Whether a function type's parameters that don't fit on one line go one per line, like a
-  /// function's.
+  /// Whether a function type that doesn't fit on one line puts one parameter per line, like a
+  /// function's, with its effects and return type after the closing parenthesis.
   public var functionTypeParametersOnePerLine = false
 
   /// The most lines a file may have, for `MaximumFileLength`.

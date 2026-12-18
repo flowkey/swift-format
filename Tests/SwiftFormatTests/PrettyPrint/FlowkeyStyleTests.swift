@@ -170,6 +170,7 @@ final class FlowkeyDeclarationWrapTests: PrettyPrintTestCase {
     let input =
       """
       let verifyPassword: @Sendable (_ password: String, _ storedHash: String?) async throws -> Bool
+      let countAttempt: @Sendable (String, Int) async throws(DataSourceError) -> String?
 
       """
     let expected =
@@ -178,6 +179,10 @@ final class FlowkeyDeclarationWrapTests: PrettyPrintTestCase {
         _ password: String,
         _ storedHash: String?
       ) async throws -> Bool
+      let countAttempt: @Sendable (
+        String,
+        Int
+      ) async throws(DataSourceError) -> String?
 
       """
     assertPrettyPrintEqual(input: input, expected: expected, linelength: 60, configuration: configuration)

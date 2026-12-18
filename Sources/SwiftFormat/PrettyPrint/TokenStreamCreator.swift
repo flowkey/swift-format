@@ -508,6 +508,12 @@ private final class TokenStreamCreator: SyntaxVisitor {
   }
 
   override func visit(_ node: TypeEffectSpecifiersSyntax) -> SyntaxVisitorContinueKind {
+    if config.flowkeyStyle.functionTypeParametersOnePerLine && node.parent?.is(FunctionTypeSyntax.self) == true {
+      // The effects stay on the line of the closing parenthesis, as a function's do.
+      before(node.asyncSpecifier, tokens: .space)
+      before(node.throwsClause?.throwsSpecifier, tokens: .space)
+      return .visitChildren
+    }
     arrangeEffectSpecifiers(node)
     return .visitChildren
   }
@@ -1517,8 +1523,13 @@ private final class TokenStreamCreator: SyntaxVisitor {
       // slightly different formatting behavior than the normal
       // `ReturnClauseSyntax`. To maintain the previous formatting behavior,
       // add a special case.
-      before(node.arrow, tokens: .break)
-      before(node.type.firstToken(viewMode: .sourceAccurate), tokens: .break)
+      if config.flowkeyStyle.functionTypeParametersOnePerLine {
+        before(node.arrow, tokens: .space)
+        after(node.arrow, tokens: .space)
+      } else {
+        before(node.arrow, tokens: .break)
+        before(node.type.firstToken(viewMode: .sourceAccurate), tokens: .break)
+      }
     } else {
       after(node.arrow, tokens: .space)
     }
@@ -1817,9 +1828,15 @@ private final class TokenStreamCreator: SyntaxVisitor {
   }
 
   override func visit(_ node: FunctionTypeSyntax) -> SyntaxVisitorContinueKind {
-    let parameterConsistency: GroupBreakStyle =
-      config.flowkeyStyle.functionTypeParametersOnePerLine ? .consistent : .inconsistent
-    after(node.leftParen, tokens: .break(.open, size: 0), .open(parameterConsistency))
+    if config.flowkeyStyle.functionTypeParametersOnePerLine {
+      // The group holds the effects and the return type, so that a type that doesn't fit breaks
+      // between its parameters, not after its arrow.
+      after(node.leftParen, tokens: .break(.open, size: 0), .open(.consistent))
+      before(node.rightParen, tokens: .break(.close, size: 0))
+      after(node.lastToken(viewMode: .sourceAccurate), tokens: .close)
+      return .visitChildren
+    }
+    after(node.leftParen, tokens: .break(.open, size: 0), .open)
     before(node.rightParen, tokens: .break(.close, size: 0), .close)
     return .visitChildren
   }
