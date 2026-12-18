@@ -60,6 +60,7 @@ final class NoAbbreviatedNamesTests: LintOrFormatRuleTestCase {
       for i in 0..<3 {}
       let ptr = base
       let strategy = context.buf
+      let i18n = "", nValue = 0
       """,
       findings: [],
       configuration: configuration

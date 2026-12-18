@@ -16,8 +16,9 @@ import SwiftSyntax
 /// Names say what the value is in full words: `buffer`, `index`, `context`, never `buf`, `idx`,
 /// `ctx`.
 ///
-/// A declared name is split into words at changes of case and underscores, and each word is looked
-/// up in `flowkeyStyle.abbreviations`. Names in `flowkeyStyle.allowedNames` are accepted, as is the
+/// A declared name is split into words at changes of case, digits and underscores, and each word is
+/// looked up in `flowkeyStyle.abbreviations`; a single-letter entry such as `n` matches only a whole
+/// name. Names in `flowkeyStyle.allowedNames` are accepted, as is the
 /// single loop index `i` and domain letters such as `x`, `y` and `t`, which the default list leaves
 /// out.
 ///
@@ -35,7 +36,8 @@ public final class NoAbbreviatedNames: SyntaxLintRule {
     if style.allowedNames.contains(name) {
       return .visitChildren
     }
-    for word in name.identifierWords {
+    // A single-letter abbreviation is only the whole name, so that `i18n` or `xValue` pass.
+    for word in name.identifierWords where word.count > 1 || word == name {
       if let fullWord = style.abbreviations[word] {
         diagnose(.nameInFullWords(name: name, abbreviation: word, fullWord: fullWord), on: token)
         break
