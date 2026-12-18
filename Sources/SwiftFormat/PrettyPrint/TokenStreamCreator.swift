@@ -2395,7 +2395,11 @@ private final class TokenStreamCreator: SyntaxVisitor {
     if let initializer = node.initializer {
       let expr = initializer.value
 
-      if config.flowkeyStyle.noLineBreakAfterDeclarationEquals && !expr.isStringConcatenation {
+      // A multiline string literal keeps the upstream break, which indents its lines.
+      if config.flowkeyStyle.noLineBreakAfterDeclarationEquals
+        && !expr.isStringConcatenation
+        && leftmostMultilineStringLiteral(of: expr) == nil
+      {
         after(initializer.equal, tokens: .space)
       } else if let (unindentingNode, _, breakKind, shouldGroup) = stackedIndentationBehavior(rhs: expr) {
         var openTokens: [Token] = [.break(.open(kind: breakKind))]

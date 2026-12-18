@@ -99,4 +99,31 @@ final class NoDefaultArgumentValuesTests: LintOrFormatRuleTestCase {
       fileURL: URL(fileURLWithPath: "/repository/Tests/ModuleTests/File.swift")
     )
   }
+
+  func testPathsUnderTheCurrentDirectoryAreMatchedFromItsStart() throws {
+    let currentDirectory = FileManager.default.currentDirectoryPath
+    assertLint(
+      NoDefaultArgumentValues.self,
+      """
+      func load(id: Int, limit: Int = 10) {}
+      """,
+      findings: [],
+      configuration: try configuration(allowList: nil),
+      fileURL: URL(fileURLWithPath: currentDirectory + "/Harness/Sources/Tool/File.swift")
+    )
+    assertLint(
+      NoDefaultArgumentValues.self,
+      """
+      func load(id: Int, limit: Int 1️⃣= 10) {}
+      """,
+      findings: [
+        FindingSpec(
+          "1️⃣",
+          message: "'func load' has a default argument value; pass the argument at every call (swift-style: Calls)"
+        )
+      ],
+      configuration: try configuration(allowList: nil),
+      fileURL: URL(fileURLWithPath: currentDirectory + "/Sources/Tool/File.swift")
+    )
+  }
 }

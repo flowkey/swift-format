@@ -180,16 +180,27 @@ public struct FlowkeyStyleConfiguration: Codable, Equatable {
     allowedNames = try decoded(.allowedNames, defaults.allowedNames)
   }
 
-  /// Whether `fileURL` lies under one of `paths`, each a directory or file path relative to a
+  /// Whether `fileURL` lies under one of `paths`, each a directory or file path relative to the
   /// repository root, such as `Sources/LogEvents`. An empty list holds every file.
+  ///
+  /// A file under the current directory, which is the repository root when swift-format runs there,
+  /// matches a path that starts its path relative to that directory, so that `Sources` doesn't hold
+  /// `Harness/Sources`. Any other file matches a path that appears in it as whole components.
   func contains(_ fileURL: URL, in paths: [String]) -> Bool {
     if paths.isEmpty {
       return true
     }
-    let filePath = "/" + fileURL.standardizedFileURL.path
+    let filePath = fileURL.standardizedFileURL.path
+    let currentDirectory = URL(fileURLWithPath: FileManager.default.currentDirectoryPath).standardizedFileURL.path
+    let rootPrefix = currentDirectory.hasSuffix("/") ? currentDirectory : currentDirectory + "/"
     for path in paths {
       let trimmedPath = path.hasSuffix("/") ? String(path.dropLast()) : path
-      if filePath.hasSuffix("/" + trimmedPath) || filePath.contains("/" + trimmedPath + "/") {
+      if filePath.hasPrefix(rootPrefix) {
+        let relativePath = String(filePath.dropFirst(rootPrefix.count))
+        if relativePath == trimmedPath || relativePath.hasPrefix(trimmedPath + "/") {
+          return true
+        }
+      } else if filePath.hasSuffix("/" + trimmedPath) || filePath.contains("/" + trimmedPath + "/") {
         return true
       }
     }

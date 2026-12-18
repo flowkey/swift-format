@@ -143,6 +143,9 @@ final class FlowkeyDeclarationWrapTests: PrettyPrintTestCase {
         "query { a }"
         + "b"
       let x = someCondition ? someLongValueExpression : anotherLongValueExpression
+      let keys = \"""
+        {"keys": []}
+        \"""
 
       """
     let expected =
@@ -157,6 +160,9 @@ final class FlowkeyDeclarationWrapTests: PrettyPrintTestCase {
       let x = someCondition
         ? someLongValueExpression
         : anotherLongValueExpression
+      let keys = \"""
+        {"keys": []}
+        \"""
 
       """
     assertPrettyPrintEqual(input: input, expected: expected, linelength: 50, configuration: configuration)
