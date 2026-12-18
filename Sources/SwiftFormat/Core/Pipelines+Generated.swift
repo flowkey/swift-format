@@ -366,10 +366,12 @@ class LintPipeline: SyntaxVisitor {
 
   override func visit(_ node: InfixOperatorExprSyntax) -> SyntaxVisitorContinueKind {
     visitIfEnabled(NoAssignmentInExpressions.visit, for: node)
+    visitIfEnabled(NoBooleanCoalescing.visit, for: node)
     return .visitChildren
   }
   override func visitPost(_ node: InfixOperatorExprSyntax) {
     onVisitPost(rule: NoAssignmentInExpressions.self, for: node)
+    onVisitPost(rule: NoBooleanCoalescing.self, for: node)
   }
 
   override func visit(_ node: InitializerDeclSyntax) -> SyntaxVisitorContinueKind {

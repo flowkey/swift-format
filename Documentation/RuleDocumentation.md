@@ -31,6 +31,7 @@ Here's the list of available rules:
 - [NoAccessLevelOnExtensionDeclaration](#NoAccessLevelOnExtensionDeclaration)
 - [NoAssignmentInExpressions](#NoAssignmentInExpressions)
 - [NoBlockComments](#NoBlockComments)
+- [NoBooleanCoalescing](#NoBooleanCoalescing)
 - [NoCasesWithOnlyFallthrough](#NoCasesWithOnlyFallthrough)
 - [NoDefaultArgumentValues](#NoDefaultArgumentValues)
 - [NoEmptyLinesOpeningClosingBraces](#NoEmptyLinesOpeningClosingBraces)
@@ -310,6 +311,18 @@ Block comments should be avoided in favor of line comments.
 Lint: If a block comment appears, a lint error is raised.
 
 `NoBlockComments` is a linter-only rule.
+
+### NoBooleanCoalescing
+
+An optional is not turned into a condition with `?? true` or `?? false`.
+
+The reader has to work out what nil means. The optional is unwrapped and each case stated
+(`guard let secret else { … }`), or, when the condition is one fact, compared
+(`purchase?.isRenewal == true`).
+
+Lint: A `??` whose right operand is the literal `true` or `false` yields a lint error.
+
+`NoBooleanCoalescing` is a linter-only rule.
 
 ### NoCasesWithOnlyFallthrough
 

@@ -35,6 +35,7 @@
     "NoAccessLevelOnExtensionDeclaration": true,
     "NoAssignmentInExpressions": true,
     "NoBlockComments": true,
+    "NoBooleanCoalescing": false,
     "NoCasesWithOnlyFallthrough": true,
     "NoDefaultArgumentValues": false,
     "NoEmptyLinesOpeningClosingBraces": false,

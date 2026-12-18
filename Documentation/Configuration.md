@@ -313,7 +313,7 @@ too long.
 ### `flowkeyStyle`
 **type:** object
 
-**description:** Settings for flowkey's Swift style. The layout settings are all `false` by default, so a configuration without them formats as upstream does. The flowkey lint rules (`DocumentationCommentProse`, `MaximumFileLength`, `NoAbbreviatedNames`, `NoDefaultArgumentValues`, `NoIntermediateCollections`, `NoKeyPathLiterals`, `NoLabelledTrailingClosures`, `NoLineBreakAfterDeclarationEquals`, `PositiveGuardConditions`, `UseUSSpelling`) are opt-in and read the remaining settings.
+**description:** Settings for flowkey's Swift style. The layout settings are all `false` by default, so a configuration without them formats as upstream does. The flowkey lint rules (`DocumentationCommentProse`, `MaximumFileLength`, `NoAbbreviatedNames`, `NoBooleanCoalescing`, `NoDefaultArgumentValues`, `NoIntermediateCollections`, `NoKeyPathLiterals`, `NoLabelledTrailingClosures`, `NoLineBreakAfterDeclarationEquals`, `PositiveGuardConditions`, `UseUSSpelling`) are opt-in and read the remaining settings.
 
 - `blankLineAfterMultilineStatements` _(boolean)_: A statement, declaration or member that spans several lines is followed by a blank line, unless a closing brace follows it.
 - `blankLineBeforeDocumentationComments` _(boolean)_: A `///` comment has a blank line before it, unless it opens its block (after `{`, `#if`, `#elseif` or `#else`).

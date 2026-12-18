@@ -93,6 +93,7 @@
     "NoIntermediateCollections": true,
     "MaximumFileLength": true,
     "NoAbbreviatedNames": true,
+    "NoBooleanCoalescing": true,
     "NoDefaultArgumentValues": true,
     "NoKeyPathLiterals": true,
     "NoLabelledTrailingClosures": true,
