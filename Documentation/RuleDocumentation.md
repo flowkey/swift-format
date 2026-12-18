@@ -367,8 +367,20 @@ a further member access in the same chain, because that builds a throwaway colle
 single pass such as `count(where:)`, `first(where:)` or `reduce(into:)`, does the same work
 without the copy. Transforms may otherwise chain freely: a chain after `.lazy` is accepted, and
 so is a transform whose result is returned, assigned, passed as an argument or iterated. A
-transform followed by `?.` is taken to be `Optional`'s, since a collection transform never
-returns an optional. The method names that count as transforms are set in `flowkeyStyle`.
+receiver declared in reach (a parameter, a local or a property of an enclosing type in the same
+file) as lazy (initialized from a `.lazy` chain, typed `Lazy…`, `some Sequence` or
+`some Collection`) is accepted too.
+
+`map` and `flatMap` also belong to `Optional` and `Result`, which never build a collection. Without
+a type checker, the rule takes them to be `Optional`'s or `Result`'s when the receiver is declared
+optional, is reached through `?.`, ends in `.first`, `.last`, `min()`, `max()`, `popFirst()`,
+`popLast()`, `first(where:)`, `last(where:)`, `min(by:)`, `max(by:)` or a subscript, or is a call
+of a type other than a collection type (`LessonSlideID(id)`, `Result { … }`); when `flatMap`'s
+closure returns such a type; when the result is read through `?.`, `.mapError`, `.flatMapError`
+or `.get()`, is the left operand of `??`, is returned as or assigned to an optional of a non-array
+type, or is assigned to a local later read through `?.` or `??`. A `map` or `flatMap` taken to be
+`Optional`'s or `Result`'s carries that over to the `map` or `flatMap` it is chained to. The method
+names that count as transforms are set in `flowkeyStyle`.
 
 Lint: A transform whose result is the base of a further member access yields a lint error.
 
