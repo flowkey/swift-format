@@ -38,6 +38,11 @@ public final class NeverForceUnwrap: SyntaxLintRule {
     guard context.importsAnyTestLibrary == .doesNotImportATestLibrary else { return .skipChildren }
     // Allow force unwrapping if it is in a function marked with @Test attribute.
     if node.hasTestAncestor { return .skipChildren }
+    if context.configuration.flowkeyStyle.allowsForceUnwrapOfLiteralInitializers,
+      isInitializerOfStringLiteral(node.expression)
+    {
+      return .skipChildren
+    }
     diagnose(.doNotForceUnwrap(name: node.expression.trimmedDescription), on: node)
     return .skipChildren
   }
@@ -53,6 +58,19 @@ public final class NeverForceUnwrap: SyntaxLintRule {
     diagnose(.doNotForceCast(name: node.type.trimmedDescription), on: node)
     return .skipChildren
   }
+}
+
+/// Whether `expression` is a call whose only argument is a string literal without interpolation, such as
+/// `ID("abc")`.
+private func isInitializerOfStringLiteral(_ expression: ExprSyntax) -> Bool {
+  guard let call = expression.as(FunctionCallExprSyntax.self),
+    call.trailingClosure == nil,
+    call.arguments.count == 1,
+    let literal = call.arguments.first?.expression.as(StringLiteralExprSyntax.self)
+  else {
+    return false
+  }
+  return literal.segments.allSatisfy { $0.is(StringSegmentSyntax.self) }
 }
 
 extension Finding.Message {

@@ -325,6 +325,8 @@ too long.
 - `maximumFileLines` _(integer, 200)_ and `fileLengthPaths` _(paths)_: for `MaximumFileLength`.
 - `defaultArgumentPaths` _(paths)_ and `defaultArgumentAllowListFile` _(path relative to the current directory, lines of `path declaration`)_: for `NoDefaultArgumentValues`.
 - `embeddedPaths` _(paths)_: the files `NoKeyPathLiterals` checks; empty means none.
+- `allowsForceUnwrapOfLiteralInitializers` _(boolean, false)_: `NeverForceUnwrap` accepts a failable initializer of a
+  string literal, such as `ID("abc")!`, the form fixed tables of ids use.
 - `maximumChainedTransforms` _(integer, 2)_ and `transformNames` _(strings)_: for `LimitChainedTransforms`.
 - `britishSpellings` _(object of British to US spellings)_: for `UseUSSpelling`.
 - `abbreviations` _(object of abbreviations to full words)_ and `allowedNames` _(strings)_: for `NoAbbreviatedNames`.

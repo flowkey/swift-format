@@ -40,6 +40,26 @@ final class NeverForceUnwrapTests: LintOrFormatRuleTestCase {
     )
   }
 
+  func testFlowkeyStyleAcceptsAFailableInitializerOfAStringLiteral() {
+    var configuration = Configuration.forTesting
+    configuration.flowkeyStyle.allowsForceUnwrapOfLiteralInitializers = true
+    assertLint(
+      NeverForceUnwrap.self,
+      """
+      let a = RegionID("fsPJytcmqPMTx7udv")!
+      let b = 1️⃣RegionID(text)!
+      let c = 2️⃣RegionID("prefix\\(text)")!
+      let d = 3️⃣Pair("a", "b")!
+      """,
+      findings: [
+        FindingSpec("1️⃣", message: "do not force unwrap 'RegionID(text)'"),
+        FindingSpec("2️⃣", message: "do not force unwrap 'RegionID(\"prefix\\(text)\")'"),
+        FindingSpec("3️⃣", message: "do not force unwrap 'Pair(\"a\", \"b\")'"),
+      ],
+      configuration: configuration
+    )
+  }
+
   func testIgnoreTestCode() {
     assertLint(
       NeverForceUnwrap.self,

@@ -68,6 +68,12 @@ public struct FlowkeyStyleConfiguration: Codable, Equatable {
   /// path literals. Empty means the rule checks no file.
   public var embeddedPaths: [String] = []
 
+  /// Whether `NeverForceUnwrap` accepts a failable initializer of a string literal, such as `ID("abc")!`.
+  ///
+  /// Such a literal sits in a fixed table in the sources, and a unit test that reads the table fails on a
+  /// malformed one, so it can never trap at run time.
+  public var allowsForceUnwrapOfLiteralInitializers = false
+
   /// The most chained sequence transforms one expression may hold, for `LimitChainedTransforms`.
   public var maximumChainedTransforms = 2
 
@@ -130,6 +136,7 @@ public struct FlowkeyStyleConfiguration: Codable, Equatable {
     case defaultArgumentPaths
     case defaultArgumentAllowListFile
     case embeddedPaths
+    case allowsForceUnwrapOfLiteralInitializers
     case maximumChainedTransforms
     case transformNames
     case britishSpellings
@@ -173,6 +180,10 @@ public struct FlowkeyStyleConfiguration: Codable, Equatable {
       defaults.defaultArgumentAllowListFile
     )
     embeddedPaths = try decoded(.embeddedPaths, defaults.embeddedPaths)
+    allowsForceUnwrapOfLiteralInitializers = try decoded(
+      .allowsForceUnwrapOfLiteralInitializers,
+      defaults.allowsForceUnwrapOfLiteralInitializers
+    )
     maximumChainedTransforms = try decoded(.maximumChainedTransforms, defaults.maximumChainedTransforms)
     transformNames = try decoded(.transformNames, defaults.transformNames)
     britishSpellings = try decoded(.britishSpellings, defaults.britishSpellings)
