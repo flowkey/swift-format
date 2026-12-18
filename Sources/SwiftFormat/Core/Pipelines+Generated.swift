@@ -249,16 +249,16 @@ class LintPipeline: SyntaxVisitor {
   }
 
   override func visit(_ node: FunctionCallExprSyntax) -> SyntaxVisitorContinueKind {
-    visitIfEnabled(LimitChainedTransforms.visit, for: node)
     visitIfEnabled(NoEmptyTrailingClosureParentheses.visit, for: node)
+    visitIfEnabled(NoIntermediateCollections.visit, for: node)
     visitIfEnabled(NoLabelledTrailingClosures.visit, for: node)
     visitIfEnabled(OnlyOneTrailingClosureArgument.visit, for: node)
     visitIfEnabled(ReplaceForEachWithForLoop.visit, for: node)
     return .visitChildren
   }
   override func visitPost(_ node: FunctionCallExprSyntax) {
-    onVisitPost(rule: LimitChainedTransforms.self, for: node)
     onVisitPost(rule: NoEmptyTrailingClosureParentheses.self, for: node)
+    onVisitPost(rule: NoIntermediateCollections.self, for: node)
     onVisitPost(rule: NoLabelledTrailingClosures.self, for: node)
     onVisitPost(rule: OnlyOneTrailingClosureArgument.self, for: node)
     onVisitPost(rule: ReplaceForEachWithForLoop.self, for: node)

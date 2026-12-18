@@ -23,7 +23,6 @@ Here's the list of available rules:
 - [FullyIndirectEnum](#FullyIndirectEnum)
 - [GroupNumericLiterals](#GroupNumericLiterals)
 - [IdentifiersMustBeASCII](#IdentifiersMustBeASCII)
-- [LimitChainedTransforms](#LimitChainedTransforms)
 - [MaximumFileLength](#MaximumFileLength)
 - [NeverForceUnwrap](#NeverForceUnwrap)
 - [NeverUseForceTry](#NeverUseForceTry)
@@ -36,6 +35,7 @@ Here's the list of available rules:
 - [NoDefaultArgumentValues](#NoDefaultArgumentValues)
 - [NoEmptyLinesOpeningClosingBraces](#NoEmptyLinesOpeningClosingBraces)
 - [NoEmptyTrailingClosureParentheses](#NoEmptyTrailingClosureParentheses)
+- [NoIntermediateCollections](#NoIntermediateCollections)
 - [NoKeyPathLiterals](#NoKeyPathLiterals)
 - [NoLabelledTrailingClosures](#NoLabelledTrailingClosures)
 - [NoLabelsInCasePatterns](#NoLabelsInCasePatterns)
@@ -208,19 +208,6 @@ Lint: If an identifier contains non-ASCII characters, a lint error is raised.
 
 `IdentifiersMustBeASCII` is a linter-only rule.
 
-### LimitChainedTransforms
-
-An expression chains at most a configured number of sequence transforms (`map`, `filter`,
-`flatMap`, …), and no transform's closure holds another transform.
-
-Longer chains become named values, one step per line, or a small helper whose name says what it
-returns. The limit and the method names that count as transforms are set in `flowkeyStyle`.
-
-Lint: A chain with too many transforms, or a transform inside another transform's closure,
-yields a lint error.
-
-`LimitChainedTransforms` is a linter-only rule.
-
 ### MaximumFileLength
 
 A file holds at most `flowkeyStyle.maximumFileLines` lines (200 by default).
@@ -370,6 +357,22 @@ Lint: If a function call with a trailing closure has an empty argument list with
 Format: Empty parentheses in function calls with trailing closures will be removed.
 
 `NoEmptyTrailingClosureParentheses` rule can format your code automatically.
+
+### NoIntermediateCollections
+
+An eager transform that builds a collection (`map`, `filter`, `sorted`, …) is not read through
+a further member access in the same chain, because that builds a throwaway collection.
+
+`songs.filter { $0.isValid }.count` copies the matching songs only to count them; `.lazy`, or a
+single pass such as `count(where:)`, `first(where:)` or `reduce(into:)`, does the same work
+without the copy. Transforms may otherwise chain freely: a chain after `.lazy` is accepted, and
+so is a transform whose result is returned, assigned, passed as an argument or iterated. A
+transform followed by `?.` is taken to be `Optional`'s, since a collection transform never
+returns an optional. The method names that count as transforms are set in `flowkeyStyle`.
+
+Lint: A transform whose result is the base of a further member access yields a lint error.
+
+`NoIntermediateCollections` is a linter-only rule.
 
 ### NoKeyPathLiterals
 

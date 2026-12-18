@@ -74,20 +74,18 @@ public struct FlowkeyStyleConfiguration: Codable, Equatable {
   /// malformed one, so it can never trap at run time.
   public var allowsForceUnwrapOfLiteralInitializers = false
 
-  /// The most chained sequence transforms one expression may hold, for `LimitChainedTransforms`.
-  public var maximumChainedTransforms = 2
-
-  /// The method names `LimitChainedTransforms` counts as sequence transforms.
-  public var transformNames: [String] = [
-    "map", "filter", "flatMap", "compactMap", "sorted", "reduce", "reversed", "joined", "mapValues",
-    "compactMapValues", "shuffled",
+  /// The method names of eager transforms that build a collection, for `NoIntermediateCollections`.
+  ///
+  /// `reversed` is left out: on a bidirectional collection it returns a lazy view.
+  public var intermediateCollectionTransforms: [String] = [
+    "map", "filter", "compactMap", "flatMap", "sorted", "shuffled", "mapValues", "compactMapValues",
   ]
 
   /// British spellings and their US replacements, for `UseUSSpelling`.
   ///
   /// A key matches a word of a comment or identifier, case-insensitively, as written or with an
   /// ending such as `s`, `ed`, `ing`, `al` or `ite` (`colours`, `behavioural`, `favourite`). A key
-  /// ending in `e` also matches with the `e` dropped before the ending (`normalising`).
+  /// ending in `e` also matches with the `e` dropped before a verb ending such as `ing` (`normalising`).
   public var britishSpellings: [String: String] = [
     "colour": "color", "behaviour": "behavior", "favour": "favor", "licence": "license",
     "cancelled": "canceled", "cancelling": "canceling", "centre": "center", "catalogue": "catalog",
@@ -137,8 +135,7 @@ public struct FlowkeyStyleConfiguration: Codable, Equatable {
     case defaultArgumentAllowListFile
     case embeddedPaths
     case allowsForceUnwrapOfLiteralInitializers
-    case maximumChainedTransforms
-    case transformNames
+    case intermediateCollectionTransforms
     case britishSpellings
     case abbreviations
     case allowedNames
@@ -184,8 +181,10 @@ public struct FlowkeyStyleConfiguration: Codable, Equatable {
       .allowsForceUnwrapOfLiteralInitializers,
       defaults.allowsForceUnwrapOfLiteralInitializers
     )
-    maximumChainedTransforms = try decoded(.maximumChainedTransforms, defaults.maximumChainedTransforms)
-    transformNames = try decoded(.transformNames, defaults.transformNames)
+    intermediateCollectionTransforms = try decoded(
+      .intermediateCollectionTransforms,
+      defaults.intermediateCollectionTransforms
+    )
     britishSpellings = try decoded(.britishSpellings, defaults.britishSpellings)
     abbreviations = try decoded(.abbreviations, defaults.abbreviations)
     allowedNames = try decoded(.allowedNames, defaults.allowedNames)

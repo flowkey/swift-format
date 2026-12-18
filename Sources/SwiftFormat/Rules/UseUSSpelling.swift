@@ -57,15 +57,15 @@ public final class UseUSSpelling: SyntaxLintRule {
 
   /// The British spelling `word` is built on and its US replacement, if any. A word matches a
   /// spelling as written, with an ending, or, for a spelling ending in `e`, with the `e` dropped
-  /// before the ending.
+  /// before a verb ending such as `ing` (`centring`, but not `central`, a different word).
   private func replacement(for word: String) -> (british: String, american: String)? {
     let endings = ["", "s", "d", "ed", "ing", "er", "ers", "al", "ally", "ation", "ations", "ite", "ites", "ful", "ly", "less"]
+    let endingsAfterDroppedE = ["ed", "ing", "er", "ers", "ation", "ations"]
     for (british, american) in context.configuration.flowkeyStyle.britishSpellings where word.hasPrefix(british.dropLast()) {
-      let stem = british.hasSuffix("e") ? String(british.dropLast()) : british
-      for ending in endings where word == british + ending || word == stem + ending {
-        if word == stem + ending && british.hasSuffix("e") && ending.isEmpty {
-          continue
-        }
+      if endings.contains(where: { word == british + $0 }) {
+        return (british, american)
+      }
+      if british.hasSuffix("e") && endingsAfterDroppedE.contains(where: { word == british.dropLast() + $0 }) {
         return (british, american)
       }
     }

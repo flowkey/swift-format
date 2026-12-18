@@ -42,8 +42,7 @@
       "Sources/InMemoryStores", "Sources/SongRecommendations",
       "scripts/EmbeddedAuthenticationProbe", "scripts/EmbeddedProbe", "scripts/EmbeddedRecommendationsProbe",
       "scripts/EmbeddedSchemaProbe"
-    ],
-    "maximumChainedTransforms": 2
+    ]
   },
   "rules": {
     "AllPublicDeclarationsHaveDocumentation": false,
@@ -91,7 +90,7 @@
     "ValidateDocumentationComments": false,
 
     "DocumentationCommentProse": true,
-    "LimitChainedTransforms": true,
+    "NoIntermediateCollections": true,
     "MaximumFileLength": true,
     "NoAbbreviatedNames": true,
     "NoDefaultArgumentValues": true,
