@@ -739,6 +739,11 @@ public class PrettyPrinter {
       fatalError("At least one .break(.open) was not matched by a .break(.close)")
     }
 
+    // The paragraph spacing reads the whole printed file, so it applies only when all of it is
+    // formatted.
+    if ParagraphSpacing.isEnabled(in: configuration.flowkeyStyle), case .infinite = context.selection {
+      return ParagraphSpacing.apply(to: outputBuffer.output, configuration: configuration.flowkeyStyle)
+    }
     return outputBuffer.output
   }
 

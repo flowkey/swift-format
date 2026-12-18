@@ -579,21 +579,26 @@ private final class TokenStreamCreator: SyntaxVisitor {
     // There may be a consistent breaking group around this node, see `CodeBlockItemSyntax`. This
     // group is necessary so that breaks around and inside of the conditions aren't forced to break
     // when the if-stmt spans multiple lines.
-    before(node.conditions.firstToken(viewMode: .sourceAccurate), tokens: .open)
-    after(node.conditions.lastToken(viewMode: .sourceAccurate), tokens: .close)
+    if config.flowkeyStyle.conditionKeywordOnOwnLine {
+      arrangeBracesAndContents(of: node.body, contentsKeyPath: \.statements, shouldResetBeforeLeftBrace: false)
+      arrangeConditionsOnOwnLines(keyword: node.ifKeyword, closingKeyword: nil, leftBrace: node.body.leftBrace)
+    } else {
+      before(node.conditions.firstToken(viewMode: .sourceAccurate), tokens: .open)
+      after(node.conditions.lastToken(viewMode: .sourceAccurate), tokens: .close)
 
-    after(node.ifKeyword, tokens: .space)
+      after(node.ifKeyword, tokens: .space)
 
-    // Add break groups, using open continuation breaks, around any conditions after the first so
-    // that continuations inside of the conditions can stack in addition to continuations between
-    // the conditions. There are no breaks around the first condition because if-statements look
-    // better without a break between the "if" and the first condition.
-    for condition in node.conditions.dropFirst() {
-      before(condition.firstToken(viewMode: .sourceAccurate), tokens: .break(.open(kind: .continuation), size: 0))
-      after(condition.lastToken(viewMode: .sourceAccurate), tokens: .break(.close(mustBreak: false), size: 0))
+      // Add break groups, using open continuation breaks, around any conditions after the first so
+      // that continuations inside of the conditions can stack in addition to continuations between
+      // the conditions. There are no breaks around the first condition because if-statements look
+      // better without a break between the "if" and the first condition.
+      for condition in node.conditions.dropFirst() {
+        before(condition.firstToken(viewMode: .sourceAccurate), tokens: .break(.open(kind: .continuation), size: 0))
+        after(condition.lastToken(viewMode: .sourceAccurate), tokens: .break(.close(mustBreak: false), size: 0))
+      }
+
+      arrangeBracesAndContents(of: node.body, contentsKeyPath: \.statements)
     }
-
-    arrangeBracesAndContents(of: node.body, contentsKeyPath: \.statements)
 
     if let elseKeyword = node.elseKeyword {
       // Add a token before the else keyword. Breaking before `else` is explicitly allowed when
@@ -623,6 +628,21 @@ private final class TokenStreamCreator: SyntaxVisitor {
   }
 
   override func visit(_ node: GuardStmtSyntax) -> SyntaxVisitorContinueKind {
+    if config.flowkeyStyle.conditionKeywordOnOwnLine {
+      after(node.elseKeyword, tokens: .space)
+      arrangeBracesAndContents(
+        of: node.body,
+        contentsKeyPath: \.statements,
+        shouldResetBeforeLeftBrace: false
+      )
+      arrangeConditionsOnOwnLines(
+        keyword: node.guardKeyword,
+        closingKeyword: node.elseKeyword,
+        leftBrace: node.body.leftBrace
+      )
+      return .visitChildren
+    }
+
     after(node.guardKeyword, tokens: .space)
 
     // Add break groups, using open continuation breaks, around all conditions so that continuations
@@ -684,6 +704,12 @@ private final class TokenStreamCreator: SyntaxVisitor {
   }
 
   override func visit(_ node: WhileStmtSyntax) -> SyntaxVisitorContinueKind {
+    if config.flowkeyStyle.conditionKeywordOnOwnLine {
+      arrangeBracesAndContents(of: node.body, contentsKeyPath: \.statements, shouldResetBeforeLeftBrace: false)
+      arrangeConditionsOnOwnLines(keyword: node.whileKeyword, closingKeyword: nil, leftBrace: node.body.leftBrace)
+      return .visitChildren
+    }
+
     after(node.whileKeyword, tokens: .space)
 
     // Add break groups, using open continuation breaks, around any conditions after the first so
@@ -702,6 +728,30 @@ private final class TokenStreamCreator: SyntaxVisitor {
     arrangeBracesAndContents(of: node.body, contentsKeyPath: \.statements)
 
     return .visitChildren
+  }
+
+  /// Arranges the conditions between `keyword` and `leftBrace` so that, when they don't fit on one
+  /// line with the brace or were written over several lines, the keyword stands alone on its line,
+  /// each clause is on its own indented line, and `closingKeyword` (or else the brace) starts the
+  /// line after the last clause, under the keyword.
+  ///
+  /// Must be called after the braces of the body are arranged, so that the group closes right after
+  /// the left brace.
+  private func arrangeConditionsOnOwnLines(
+    keyword: TokenSyntax,
+    closingKeyword: TokenSyntax?,
+    leftBrace: TokenSyntax
+  ) {
+    after(
+      keyword,
+      tokens: .open(.consistent),
+      .break(.open, size: 1, newlines: .elective)
+    )
+    before(
+      closingKeyword ?? leftBrace,
+      tokens: .break(.close(mustBreak: true), size: 1, newlines: .elective(ignoresDiscretionary: true))
+    )
+    after(leftBrace, tokens: .close)
   }
 
   override func visit(_ node: RepeatStmtSyntax) -> SyntaxVisitorContinueKind {
@@ -1704,7 +1754,12 @@ private final class TokenStreamCreator: SyntaxVisitor {
     if let exprStmt = node.item.as(ExpressionStmtSyntax.self),
       let ifStmt = exprStmt.expression.as(IfExprSyntax.self)
     {
-      before(ifStmt.conditions.firstToken(viewMode: .sourceAccurate), tokens: .open(.consistent))
+      // With the conditions in a group of their own that starts after `if`, this group starts
+      // before `if` so that the two nest.
+      let groupStart =
+        config.flowkeyStyle.conditionKeywordOnOwnLine
+        ? ifStmt.ifKeyword : ifStmt.conditions.firstToken(viewMode: .sourceAccurate)
+      before(groupStart, tokens: .open(.consistent))
       after(ifStmt.lastToken(viewMode: .sourceAccurate), tokens: .close)
     }
     return .visitChildren
@@ -1762,7 +1817,9 @@ private final class TokenStreamCreator: SyntaxVisitor {
   }
 
   override func visit(_ node: FunctionTypeSyntax) -> SyntaxVisitorContinueKind {
-    after(node.leftParen, tokens: .break(.open, size: 0), .open)
+    let parameterConsistency: GroupBreakStyle =
+      config.flowkeyStyle.functionTypeParametersOnePerLine ? .consistent : .inconsistent
+    after(node.leftParen, tokens: .break(.open, size: 0), .open(parameterConsistency))
     before(node.rightParen, tokens: .break(.close, size: 0), .close)
     return .visitChildren
   }
@@ -2307,17 +2364,23 @@ private final class TokenStreamCreator: SyntaxVisitor {
     var closeAfterToken: TokenSyntax? = nil
 
     if let typeAnnotation = node.typeAnnotation, !typeAnnotation.type.is(MissingTypeSyntax.self) {
-      after(
-        typeAnnotation.colon,
-        tokens: .break(.open(kind: .continuation), newlines: .elective(ignoresDiscretionary: true))
-      )
-      closesNeeded += 1
-      closeAfterToken = typeAnnotation.lastToken(viewMode: .sourceAccurate)
+      if config.flowkeyStyle.noLineBreakAfterTypeAnnotationColon {
+        after(typeAnnotation.colon, tokens: .space)
+      } else {
+        after(
+          typeAnnotation.colon,
+          tokens: .break(.open(kind: .continuation), newlines: .elective(ignoresDiscretionary: true))
+        )
+        closesNeeded += 1
+        closeAfterToken = typeAnnotation.lastToken(viewMode: .sourceAccurate)
+      }
     }
     if let initializer = node.initializer {
       let expr = initializer.value
 
-      if let (unindentingNode, _, breakKind, shouldGroup) = stackedIndentationBehavior(rhs: expr) {
+      if config.flowkeyStyle.noLineBreakAfterDeclarationEquals && !expr.isStringConcatenation {
+        after(initializer.equal, tokens: .space)
+      } else if let (unindentingNode, _, breakKind, shouldGroup) = stackedIndentationBehavior(rhs: expr) {
         var openTokens: [Token] = [.break(.open(kind: breakKind))]
         if shouldGroup {
           openTokens.append(.open)
@@ -4563,7 +4626,7 @@ private func isFormatterIgnorePresent(inTrivia trivia: Trivia, isWholeFile: Bool
 /// be safely ignored.
 ///
 /// - Parameter node: A node that can be safely ignored.
-private func shouldFormatterIgnore(node: Syntax) -> Bool {
+func shouldFormatterIgnore(node: Syntax) -> Bool {
   // Regardless of the level of nesting, if the ignore directive is present on the first token
   // contained within the node then the entire node is eligible for ignoring.
   return isFormatterIgnorePresent(inTrivia: node.allPrecedingTrivia, isWholeFile: false)
@@ -4574,7 +4637,7 @@ private func shouldFormatterIgnore(node: Syntax) -> Bool {
 /// in the original source).
 ///
 /// - Parameter file: The root syntax node for a source file.
-private func shouldFormatterIgnore(file: SourceFileSyntax) -> Bool {
+func shouldFormatterIgnore(file: SourceFileSyntax) -> Bool {
   return isFormatterIgnorePresent(inTrivia: file.allPrecedingTrivia, isWholeFile: true)
 }
 

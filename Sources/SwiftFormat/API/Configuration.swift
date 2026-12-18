@@ -49,6 +49,7 @@ public struct Configuration: Codable, Equatable {
     case reflowMultilineStringLiterals
     case indentBlankLines
     case orderedImports
+    case flowkeyStyle
   }
 
   /// A dictionary containing the default enabled/disabled states of rules, keyed by the rules'
@@ -307,6 +308,9 @@ public struct Configuration: Codable, Equatable {
   /// Configuration for the `OrderedImports` rule.
   public var orderedImports: OrderedImportsConfiguration
 
+  /// Settings for flowkey's Swift style. Its layout settings are all off by default.
+  public var flowkeyStyle: FlowkeyStyleConfiguration
+
   /// Creates a new `Configuration` by loading it from a configuration file.
   public init(contentsOf url: URL) throws {
     let data = try Data(contentsOf: url)
@@ -456,6 +460,10 @@ public struct Configuration: Codable, Equatable {
       )
       ?? defaults.orderedImports
 
+    self.flowkeyStyle =
+      try container.decodeIfPresent(FlowkeyStyleConfiguration.self, forKey: .flowkeyStyle)
+      ?? defaults.flowkeyStyle
+
     // If the `rules` key is not present at all, default it to the built-in set
     // so that the behavior is the same as if the configuration had been
     // default-initialized. To get an empty rules dictionary, one can explicitly
@@ -497,6 +505,7 @@ public struct Configuration: Codable, Equatable {
     try container.encode(reflowMultilineStringLiterals, forKey: .reflowMultilineStringLiterals)
     try container.encode(indentBlankLines, forKey: .indentBlankLines)
     try container.encode(orderedImports, forKey: .orderedImports)
+    try container.encode(flowkeyStyle, forKey: .flowkeyStyle)
     try container.encode(rules, forKey: .rules)
   }
 
